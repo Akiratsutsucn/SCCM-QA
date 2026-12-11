@@ -27,6 +27,12 @@ describe('第一批 QA 种子', () => {
     expect(text).not.toContain('（Software Center）（Software Center）');
   });
 
+  it('种子引用的图片文件都存在', () => {
+    for (const a of seed.articles) for (const s of a.steps ?? []) for (const img of s.images ?? []) {
+      expect(fs.existsSync(path.resolve(__dirname, '../seed/images', img)), img).toBe(true);
+    }
+  });
+
   it('不含设备名、站点代码、包 ID、地名', () => {
     const text = JSON.stringify(seed);
     expect(text).not.toMatch(/\bW[A-Z0-9]{6,}\b|CN\d{4}VM|SHA0\d+|Client-\d+|义乌|宁波|常州|合肥|重庆/);

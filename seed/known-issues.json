@@ -518,6 +518,53 @@
       ]
     },
     {
+      "key": "scload",
+      "title": "软件中心（Software Center）报「can not be loaded」，组件加载失败",
+      "short": "软件中心加载失败（can not be loaded）",
+      "summary": "客户端（Configuration Manager client）的策略还没推送完，软件中心（Software Center）缺组件。先等待；等不到就重装软件中心。",
+      "stage": "其他",
+      "symptoms": [
+        "打开软件中心（Software Center）弹窗：Software Center can not be loaded",
+        "提示 There is a problem loading the required components"
+      ],
+      "codes": [],
+      "tags": [
+        "Software Center",
+        "can not be loaded",
+        "策略推送"
+      ],
+      "appliesTo": "- 打开软件中心（Software Center）弹出「Software Center can not be loaded. There is a problem loading the required components for Software Center.」",
+      "notAppliesTo": "- 软件中心能打开，只是列表为空：请看其他篇\n- 弹窗是其他文字或带 0x 错误码：请按错误码（error code）搜索",
+      "risks": "- 第 1、2 步不需要任何权限\n- 重新安装软件中心需要本地管理员权限，可能需要重启电脑",
+      "stopRule": "",
+      "steps": [
+        {
+          "action": "点「确定」关掉弹窗。电脑保持开机、连着公司网络，**等 30 分钟到 1 小时**，不要关机。",
+          "images": [
+            "sc-cannot-load.webp"
+          ],
+          "expected": "弹窗就是上图这个。",
+          "success": "—",
+          "ifFailed": "进入下一步。"
+        },
+        {
+          "action": "再打开一次软件中心（Software Center）。",
+          "expected": "能正常打开，看到应用和「操作系统（Operating Systems）」页。",
+          "success": "能打开就好了，不用做第 3 步。",
+          "ifFailed": "还是同一个弹窗：等到第二天上班再试一次；还不行进入下一步。"
+        },
+        {
+          "action": "请现场负责人或管理员**重新安装软件中心（Software Center）**。",
+          "expected": "重装后能打开软件中心。",
+          "success": "能打开，问题解决。",
+          "ifFailed": "点「告诉管理员」，写上「Software Center can not be loaded，已重装」。"
+        }
+      ],
+      "verify": "- 软件中心（Software Center）能打开，没有弹窗。",
+      "evidence": "- 现场确认：原因是策略推送没有完成，软件中心组件不全；等待或重装软件中心即可恢复。",
+      "internalNote": "2026-12-11 My Lord 提供现场截图与结论。截图已裁到只剩对话框（原图桌面有内网共享地址）。"
+    },
+    {
       "key": "scnoopen",
       "title": "软件中心（Software Center）打不开",
       "short": "软件中心（Software Center）打不开",
@@ -615,14 +662,18 @@
       },
       "sc_no": {
         "kind": "q",
-        "title": "报错还是没反应？",
+        "title": "打开软件中心（Software Center）时看到什么？",
         "options": [
+          [
+            "弹窗：Software Center can not be loaded",
+            "a:scload"
+          ],
           [
             "服务一直“正在停止”",
             "a:regreject"
           ],
           [
-            "没反应 / 报错",
+            "没反应 / 其他报错",
             "a:scnoopen"
           ],
           [
@@ -754,17 +805,18 @@
         "kind": "t",
         "title": "软件中心（Software Center）的问题",
         "articles": [
+          "scload",
           "scnoopen",
           "notask",
           "wuempty",
-          "dnsempty",
-          "regreject"
+          "dnsempty"
         ]
       },
       "sc_open": {
         "kind": "t",
         "title": "软件中心（Software Center）打不开",
         "articles": [
+          "scload",
           "scnoopen",
           "regreject"
         ]
@@ -809,11 +861,11 @@
         "kind": "t",
         "title": "常见问题",
         "articles": [
+          "scload",
           "hash",
           "hardblock",
           "notask",
-          "updatemedia",
-          "scnoopen"
+          "updatemedia"
         ]
       }
     }

@@ -13,6 +13,8 @@ import { bootstrap } from '../src/lib/bootstrap';
 import { ContentSchema } from '../src/lib/content';
 import { createArticle, publishArticle, saveDraft } from '../src/lib/articles';
 import { mainTree, publishTree } from '../src/lib/guides';
+import { saveUpload } from '../src/lib/media';
+import { createHash } from 'node:crypto';
 
 interface Seed {
   articles: (Record<string, unknown> & { key: string; title: string; oldTitles?: string[] })[];
@@ -21,7 +23,36 @@ interface Seed {
 
 const ACTOR = 'import:known-issues';
 
-async function importArticles(db: Db, seed: Seed, publish: boolean, refresh: boolean) {
+/**
+ * 种子步骤可写 "images": ["文件名.webp"]（放 seed/images/，须已人工脱敏）。
+ * 导入走正常上传流程（重新编码、去元数据），以种子文件 sha256 作标记，重复导入不会重复上传。
+ */
+async function resolveImages<T extends Record<string, unknown>>(db: Db, seedDir: string, articleId: number, raw: T): Promise<T> {
+  const steps = (raw.steps as Record<string, unknown>[] | undefined) ?? [];
+  const out = [];
+  for (const s of steps) {
+    const names = (s.images as string[] | undefined) ?? [];
+    const mediaIds: string[] = [...((s.mediaIds as string[] | undefined) ?? [])];
+    for (const name of names) {
+      const buf = fs.readFileSync(path.join(seedDir, 'images', path.basename(name)));
+      const tag = 'seed:' + createHash('sha256').update(buf).digest('hex').slice(0, 16);
+      const hit = await db.query<{ id: string }>('SELECT id FROM media WHERE caption = $1 LIMIT 1', [tag]);
+      let id = hit[0]?.id;
+      if (!id) {
+        const r = await saveUpload(db, buf, { caption: tag, articleId });
+        if (!r.ok) throw new Error(`图片 ${name} 导入失败：${r.error}`);
+        id = r.id;
+      }
+      await db.query('UPDATE media SET redaction_checked = true, article_id = $2 WHERE id = $1', [id, articleId]);
+      if (!mediaIds.includes(id)) mediaIds.push(id);
+    }
+    const { images: _img, ...rest } = s;
+    out.push({ ...rest, mediaIds });
+  }
+  return { ...raw, steps: out };
+}
+
+async function importArticles(db: Db, seed: Seed, publish: boolean, refresh: boolean, seedDir: string) {
   const ids = new Map<string, number>();
   for (const raw of seed.articles) {
     // 按现标题或旧标题（oldTitles）匹配，改标题后不会重复建文章
@@ -29,7 +60,7 @@ async function importArticles(db: Db, seed: Seed, publish: boolean, refresh: boo
     if (existing[0]) {
       ids.set(raw.key, existing[0].id);
       if (refresh) {
-        const { key: _k, oldTitles: _o, ...f } = raw;
+        const { key: _k, oldTitles: _o, ...f } = await resolveImages(db, seedDir, existing[0].id, raw);
         await saveDraft(db, existing[0].id, ContentSchema.parse(f));
         if (existing[0].status === 'published') await publishArticle(db, existing[0].id, ACTOR, { redactionConfirmed: true, note: '种子更新' });
         console.log(`已更新：${raw.title}`);
@@ -38,9 +69,11 @@ async function importArticles(db: Db, seed: Seed, publish: boolean, refresh: boo
       }
       continue;
     }
-    const { key: _key, oldTitles: _old, ...fields } = raw;
+    const { key: _key, oldTitles: _old, ...base } = raw;
+    const a = await createArticle(db, ContentSchema.parse({ ...base, steps: [] }));
+    const { key: _k2, oldTitles: _o2, ...fields } = await resolveImages(db, seedDir, a.id, raw);
     const content = ContentSchema.parse(fields);
-    const a = await createArticle(db, content);
+    await saveDraft(db, a.id, content);
     ids.set(raw.key, a.id);
     if (publish) {
       const r = await publishArticle(db, a.id, ACTOR, { redactionConfirmed: true, note: '第一批导入' });
@@ -99,7 +132,7 @@ async function main() {
   const seed = JSON.parse(fs.readFileSync(file, 'utf8')) as Seed;
   const db = await openDb(process.env.DATABASE_URL || 'pglite:./data/dev');
   await bootstrap(db);
-  const ids = await importArticles(db, seed, publish, process.argv.includes('--refresh'));
+  const ids = await importArticles(db, seed, publish, process.argv.includes('--refresh'), path.dirname(file));
   await importGuide(db, seed, ids, publish);
   await db.close();
 }
