@@ -37,7 +37,7 @@ export function Answer({ id, c, reviewedAt, mediaRev, backHref, backLabel }: {
               <RichText text={s.action} />
               {s.mediaIds.length > 0 && (
                 <div className="step-shots">
-                  {s.mediaIds.map((m) => <ShotThumb key={m} shot={{ id: m, alt: `第 ${i + 1} 步的画面`, rev: mediaRev.get(m) }} />)}
+                  {s.mediaIds.map((m) => <ShotThumb key={m} shot={{ id: m, alt: `第 ${i + 1} 步的画面`, rev: mediaRev.get(m), full: true }} />)}
                 </div>
               )}
               {s.expected && <p className="sub">✓ 应该看到：{s.expected}</p>}

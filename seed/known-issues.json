@@ -539,7 +539,7 @@
       "stopRule": "",
       "steps": [
         {
-          "action": "点「确定」关掉弹窗。电脑保持开机、连着公司网络，**等 30 分钟到 1 小时**，不要关机。",
+          "action": "点「确定」关掉弹窗。电脑保持开机、连着公司网络，等 30 分钟到 1 小时，不要关机。",
           "images": [
             "sc-cannot-load.webp"
           ],
@@ -554,7 +554,7 @@
           "ifFailed": "还是同一个弹窗：等到第二天上班再试一次；还不行进入下一步。"
         },
         {
-          "action": "请现场负责人或管理员**重新安装软件中心（Software Center）**。",
+          "action": "请现场负责人或管理员重新安装软件中心（Software Center）。",
           "expected": "重装后能打开软件中心。",
           "success": "能打开，问题解决。",
           "ifFailed": "点「告诉管理员」，写上「Software Center can not be loaded，已重装」。"

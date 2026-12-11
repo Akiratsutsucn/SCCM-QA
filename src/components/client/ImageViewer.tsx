@@ -6,7 +6,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export interface Shot { id: string; alt: string; rev?: number }
+export interface Shot { id: string; alt: string; rev?: number; full?: boolean }
 
 function Thumb({ shot, onOpen }: { shot: Shot; onOpen: () => void }) {
   const [failed, setFailed] = useState(false);
@@ -23,7 +23,7 @@ function Thumb({ shot, onOpen }: { shot: Shot; onOpen: () => void }) {
   }
   return (
     <button type="button" className="thumb-btn" onClick={onOpen} aria-label={`放大查看：${shot.alt}`}>
-      <img src={`/media/${shot.id}?v=thumb&r=${shot.rev ?? 1}-${retry}`} alt={shot.alt} loading="lazy" decoding="async" width={480} height={360} onError={() => setFailed(true)} />
+      <img src={`/media/${shot.id}?v=${shot.full ? 'full' : 'thumb'}&r=${shot.rev ?? 1}-${retry}`} alt={shot.alt} loading="lazy" decoding="async" width={480} height={360} onError={() => setFailed(true)} />
     </button>
   );
 }

@@ -99,3 +99,8 @@ details.more b { color: var(--text-2); font-weight: 600; }
 .hint-img img { display: block; width: 100%; height: auto; }
 .hint-text { font-size: .92rem; margin-top: 8px; line-height: 1.6; }
 .hint-text b { color: var(--danger); }
+
+/* 办法页截图：完整显示、够大能看清字（不裁成 4:3） */
+.do-steps .step-shots .thumb-btn { width: 100%; max-width: 520px; aspect-ratio: auto; background: transparent; }
+.do-steps .step-shots .thumb-btn img { height: auto; object-fit: contain; }
+@media (max-width: 640px) { .do-steps .step-shots .thumb-btn { width: 100%; max-width: none; } }
